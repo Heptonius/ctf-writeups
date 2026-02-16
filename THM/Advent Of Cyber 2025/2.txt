@@ -1,0 +1,19 @@
+machine IP: 10.80.165.88
+
+
+Task 1: What is the password used to access the TBFC portal?
+
+- activate malicious server
+./server.py
+
+- send phishing email linkin to the malicious server landing page
+
+setoolkit: targeted factory@wareville.thm
+
+[2025-12-02 17:15:02] Captured -> username: admin    password: unranked-wisdom-anthem    from: 10.80.165.88
+
+admin:unranked-wisdom-anthem -> factory:unranked-wisdom-anthem
+
+Task 2: Browse to http://10.80.165.88 from within the AttackBox and try to access the mailbox of the factory user to see if the previously harvested admin password has been reused on the email portal. What is the total number of toys expected for delivery?
+
+In the received email of the factory@wareville.thm there's a mention of Urgent: Production & Shipping Request \u2014 1984000 Units (Next 2 Weeks)

@@ -1,0 +1,20 @@
+BreachBlocker 
+AoC 2025 Side Quest 4
+
+pass: `throne123*`
+
+---------------
+
+
+nmap -p- 10.80.149.72
+
+22/tcp    open  ssh
+25/tcp    open  smtp
+8443/tcp  open  https-alt
+21337/tcp open  unknown
+
+On https://10.80.149.72:8443 there's a phone "emulator" running
+
+In the source code there is a code `const PHONE_PASSCODE = "210701";` which works for the removal of 2FA of face ID for the Authenticator app
+
+sbreachblocker@easterbunnies.thm

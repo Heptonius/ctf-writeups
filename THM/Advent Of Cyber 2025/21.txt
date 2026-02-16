@@ -1,0 +1,15 @@
+base task described in the room itself
+
+BONUS TASK: Find 4th AoC bonus room key in the provided .hta malware file
+
+1) Download, unzip, explore the file
+
+in the file there's a little bit of VBA script trying  to decode the base64 payload.
+
+2) Clean up the payload, Base64 decode the payload, investigate further
+
+The payload includes another function trying to unpack further encoded payload, it uses fromBase64 call and XOR with key `23` (decimal number)
+
+3) Base64 decode the second stage encoded payload, XOR with key `23`
+
+CyberChef recognizes the output of this decoding as a valid PNG file and reveals the key for the 4th bonus room: `throne123*`

@@ -1,0 +1,42 @@
+Love Letter Locker
+
+My Dearest Hacker,
+Welcome to LoverLetterLocker, where you can safely write and store your Valentine's letters. For your eyes only?
+
+address: http://10.66.191.32:5000
+
+============================
+
+After registering a test account to the LoveLetter Locker page, there's quite obvious mention of what the vulnerability might be:
+
+"""
+Tip from Cupid \U0001f607
+
+Every love letter gets a unique number in the archive. Numbers make everything easier to find.
+"""
+
+Indeed, after creating a new letter we can access it under a `/letter/3` route. Is there an IDOR vulnerability? What might we find under `/letter/2` and `/letter/1`?
+
+Letter 2:
+
+"""
+Fear and Loving
+
+This city is a neon fever dream, but you\u2019re the only thing that feels real. My heart\u2019s doing 120 in a rented convertible with the check-engine light on, and somehow you\u2019re the steering wheel.
+Love you. Terrifyingly. \U0001f498
+"""
+
+Letter 1:
+
+"""
+To my secret Valentine \u2764\ufe0f
+
+My dearest...
+
+THM{1_c4n_r3ad_4ll_l3tters_w1th_th1s_1d0r}
+
+Forever yours,
+Gonz0
+"""
+
+Flag: THM{1_c4n_r3ad_4ll_l3tters_w1th_th1s_1d0r}

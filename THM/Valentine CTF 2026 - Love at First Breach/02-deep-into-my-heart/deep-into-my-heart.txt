@@ -1,0 +1,58 @@
+Deep Into My Heart
+
+address: http://10.64.133.213:5000
+
+nmap -p- 10.64.133.213
+
+PORT     STATE SERVICE
+22/tcp   open  ssh
+5000/tcp open  upnp
+
+
+On the http://10.64.133.213:5000 there is a rather empty landing page, no links or resources in the page source code, no session cookies
+Server:	Werkzeug/3.1.5 Python/3.10.12
+
+---
+Let's enumerate dirs/files:
+
+gobuster dir -u http://10.64.133.213:5000 -x php,html,js,css,txt,pdf -w /usr/share/wordlists/dirb/common.txt
+
+/console (Status: 400)
+/robots.txt (Status: 200)
+
+---
+
+In the robots.txt:
+
+```
+User-agent: *
+Disallow: /cupids_secret_vault/*
+
+# cupid_arrow_2026!!!
+```
+
+On the http://10.64.133.213:5000/cupids_secret_vault/ there is this:
+
+```
+Cupid's Secret Vault
+
+You've found the secret vault, but there's more to discover...
+```
+
+More to discover? Ok...
+
+gobuster dir -u http://10.64.133.213:5000/cupids_secret_vault/ -x php,html,js,css,txt,pdf -w /usr/share/wordlists/dirb/common.txt
+
+/administrator        (Status: 200)
+
+discovered an admin login page:
+http://10.64.133.213:5000/cupids_secret_vault/administrator
+
+let's try `admin:cupid_arrow_2026!!!`
+
+
+
+Welcome, Cupid!
+
+Congratulations! You've discovered Cupid's secret vault and found the hidden treasure of love!
+THM{l0v3_is_in_th3_r0b0ts_txt}

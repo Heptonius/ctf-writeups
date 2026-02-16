@@ -1,0 +1,64 @@
+Mr Robot CTF
+
+Based on the Mr. Robot show, can you root this box?
+
+
+Medium / 30 minutes
+
+--------------
+
+Deployed VM IP:
+10.10.24.158
+
+## Hack the machine!
+
+Task 1 - key 1
+What is key 1?
+
+enumeration
+nmap -sS 10.10.24.158
+22/tcp  closed ssh
+80/tcp  closed http
+443/tcp closed https
+
+nmap -sV -p 22,80,443 10.10.24.158
+22/tcp  open  ssh      OpenSSH 8.2p1 Ubuntu 4ubuntu0.13 (Ubuntu Linux; protocol 2.0)
+80/tcp  open  http     Apache httpd
+443/tcp open  ssl/http Apache httpd
+MAC Address: 02:B1:6A:82:9E:61 (Unknown)
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+Ran gobuster discovery on the server, found several common files, `robots` had some interesting content in it.
+
+http://10.10.24.158/robots
+
+```
+User-agent: *
+fsocity.dic
+key-1-of-3.txt
+```
+
+/key-1-of-3.txt
+
+Answer: `073403c8a58a1f80d943455fb30724b9`
+
+Task 2 - key 2
+
+Since I don't know the show I stumbled around for a long time, trying to figure out what the fsocity.dic was all about. I noticed there are many duplicate values, so I filtered our all duplicate entries. Tried to run it as a Web-Content gobuster discovery to see if there's perhaps some hidden route in the list, but haven't had luck with it. 
+
+Alongside the web content found in the gobuster enumeration session I noticed the `/wp-login` route. After testing with the `admin:admin` combo I noticed it reports whenever user isn't found, not that the combination of username:password was incorrect, providing a username enumeration vector.
+
+I started on the username enumeration, but I didn't really know what username list to reach for, I tried SecLists names.txt, but that's still quite extensive list that's alphabetically sorted so I haven't found a match for quite some time so I gave up on that. After more stumbling around I ran into name `elliot` in relation to the TV show. And who would have known, it exists in the system...
+
+Since it's a WordPress page I ran a `wpscan` on the page, but no interesting vulnerable plugins/themes were found. However, it can brute force the password, so I used the unique-filtered `fsocity.dic` as a password list.
+
+```
+wpscan -P uniq.dic --url http://10.10.24.158 -U 'elliot'
+
+[+] Performing password attack on Xmlrpc Multicall against 1 user/s
+100.00% Time: 00:00:31
+[SUCCESS] - elliot / ER28-0652
+```
+
+
+Task 3 - key 3

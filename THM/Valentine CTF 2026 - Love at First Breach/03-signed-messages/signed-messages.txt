@@ -1,0 +1,168 @@
+Signed Messages
+
+Address: http://10.64.169.139:5000
+
+LoveNote built it's reputation on trust. Every message, every action, signed and verified by the system itself. LoveNoe claims that no message can be forged, no identity faked.
+
+Yet an internal leak suggests the platform may be trusting something it shouldn't. With Valentine's Day fast approaching, the consequences of a broken trust system could be disastrous.
+
+------
+
+
+Professional PKI-based messaging platform for Valentine's Day. Every message digitally signed with RSA-2048 encryption.
+
+But apparently there have been "spottings" of leaked messages, the story description makes me think of signing algorithm confusion.
+
+Faja Public Key:
+
+-----BEGIN PUBLIC KEY-----
+MFswDQYJKoZIhvcNAQEBBQADSgAwRwJABqO7KxZVdlGGkdDPmd+dKi2lFcwC3jlW
+fjNKCfv20uzEVURcsjZS76e3at6aJwFvpk4uI7pGf6V1xo0tvm0fjQIDAQAB
+-----END PUBLIC KEY-----
+
+Faja PRIVATE KEY:
+
+-----BEGIN PRIVATE KEY-----
+MIIBTwIBADANBgkqhkiG9w0BAQEFAASC
+[...REDACTED...]
+MmaMdPzIHiPZFMasDaN2g+nGwVj
+-----END PRIVATE KEY-----
+
+
+Test Public key:
+-----BEGIN PUBLIC KEY-----
+MFswDQYJKoZIhvcNAQEBBQADSgAwRwJABEz18/nahQOj+BguS2AZjOUMT1RnOFqP
+hOObXRDuSa1U6D89zVFtFNkjxQK0o7Vh6hU0AQnkrVjuWJUZCJVNPwIDAQAB
+-----END PUBLIC KEY-----
+
+
+Test PRIVATE KEY:
+
+-----BEGIN PRIVATE KEY-----
+MIIBUgIBADANBgkqhkiG9w0BAQEFAASC
+[...REDACTED...]
+jyl6rfNz5im9qQrcu2+3
+-----END PRIVATE KEY-----
+
+
+---
+
+Public message:
+- possible XSS angle, but it doesn't seem to be the way forward towards the crypto challenge
+
+"""
+Public message
+This is a public message content
+"""
+
+---
+
+Found /debug endpoint that spills this:
+
+"""
+System Debug Logs
+
+[2026-02-06 14:23:15] Development mode: ENABLED
+
+[2026-02-06 14:23:15] Using deterministic key generation
+[2026-02-06 14:23:15] Seed pattern: {username}_lovenote_2026_valentine
+
+[DEBUG] Seed converted to bytes for cryptographic processing
+[DEBUG] Seed hashed using SHA256 to produce large numeric material
+
+[DEBUG] Prime derivation step 1:
+[DEBUG] Converting SHA256(seed) into a large integer
+[DEBUG] Checking consecutive integers until a valid prime is reached
+[DEBUG] Prime p selected
+
+[DEBUG] Prime derivation step 2:
+[DEBUG] Modifying seed with PKI-related constant (SHA256(seed + b"pki"))
+[DEBUG] Hashing modified seed with SHA256
+[DEBUG] Converting hash into a large integer
+[DEBUG] Checking consecutive integers until a valid prime is reached
+[DEBUG] Prime q selected
+
+[2026-02-06 14:23:16] RSA modulus generated from p × q
+[2026-02-06 14:23:16] RSA-2048 key pair successfully constructed
+[2026-02-06 14:23:17] Public and private keys saved to disk
+"""
+
+for "faja" username this becomes:
+SEED = faja_lovenote_2026_valentine
+
+%%%%%%% EVERYTHING UNDER THIS IS INCORRECT %%%%%%%% (can be verified with account name "seed" though, mistakenly used seed = "seed_lovenote_2026_valentine")
+
+SEED_BYTES = 736565645f6c6f76656e6f74655f323032365f76616c656e74696e65
+SEED_HASH = e126559457e0e2444f49bb7e1a00fd546bdc9cd935b1ed12afd6bd34a9805589
+
+prime 1 - P
+hash converted to large integer:
+1014950545353575253551014810150525252102525798985510149974848102100535254981009957991005751539849101100495097102100549810051529757564853535657
+closest next prime: 1014950545353575253551014810150525252102525798985510149974848102100535254981009957991005751539849101100495097102100549810051529757564853535937
+
+
+
+prime 2 - Q:
+
+possible case 1:
+sha256(seed + b"pki") = 059407fd43e1eeb928d920e5a70c14ecfc7db9e9b5d0f47e13fadb0ac9615eb7
+INT: 4853575248551021005251101491011019857505610057504810153975548994952101991029955100985710157985310048102525510149511029710098489799575449531019855
+Prime: 
+4853575248551021005251101491011019857505610057504810153975548994952101991029955100985710157985310048102525510149511029710098489799575449531020057
+
+possible case 2 (dual SHA256 hasing): 1133ed8ef77f5fabc01f74b3585cc817431b17dfdf4667d82d6ae8a503852414
+INT:
+4949515110110056101102555510253102979899484910255529851535653999956495552514998495510010210010252545455100565010054971015697534851565350524952
+Prime:
+4949515110110056101102555510253102979899484910255529851535653999956495552514998495510010210010252545455100565010054971015697534851565350525061
+
+
+RSA Modulus == P x Q
+case 1: N = 4926138845431473328721410299623548995995206282654417064194174201791983895612842441535507512307924237637261900121950822928622793696409594993236600647878025085943230652896284041525841210747033838656416392011634820872742669414598769760274890582029481144353563454852316608349116562917288409
+
+case 2: N = 
+5023513060241962509806355888550118252247333583640195388255394172379330247331212970463005986584504288543071787657206762820837742142727597225054269570257544716572592758282082147213912450495381251402066193668666123566060242979212445958530980253402181164461278263987194423688545382617157
+
+
+Case 1:
+RSA Keypair generated successfully!
+
+Private Key (PEM format):
+
+-----BEGIN PRIVATE KEY-----
+MIICSQIBADANBgkqhkiG9w0BAQEFAASCAjMw
+[...REDACTED...]
+iO5k9yL/xSQ==
+-----END PRIVATE KEY-----
+
+
+Public Key (PEM format):
+
+-----BEGIN PUBLIC KEY-----
+MIGTMA0GCSqGSIb3DQEBAQUAA4GBADB+AnchIK47qAjZoIYDGuyvsZD7mKdM0hnd
+guEiDIT6Qv+rHrDm3hp8hbAacWyLImvaOptSfD+HPFauUNU1XBeJRiYp05qJsqwX
+r+0wuCwkQbeIYVj1pB0iuWPU6vslA+ncUYMQRX6NO+BCnC2k0ULMWbs36YPqbOPp
+2QIDAQAl
+-----END PUBLIC KEY-----
+
+Case 2:
+
+RSA Keypair generated successfully!
+
+Private Key (PEM format):
+
+-----BEGIN PRIVATE KEY-----
+MIICQwIBADANBgkqhkiG9w0BAQEFAASCAi0wggIp
+[...REDACTED...]
+FAgZ+1ehyg2wmWy43Vgs+LbsMm55Q==
+-----END PRIVATE KEY-----
+
+
+Public Key (PEM format):
+
+-----BEGIN PUBLIC KEY-----
+MIGSMA0GCSqGSIb3DQEBAQUAA4GAADB9AnYIpfgYX/qOscARjf682EzTODRtXJto
+txjNry2wk62kEahFwWsVBeSKH5BzfMV2q1Tz5oKVQRH17TLkI4M3ZHBClVl0IOm1
+U4zSbzbbPJ0lZuUF//oqVWHpKOsqKU+luuhfLf2f/or70DTjLW7g7IWJV1R+ltBF
+AgMBACU=
+-----END PUBLIC KEY-----

@@ -1,0 +1,117 @@
+10.10.248.180
+
+Error handling
+169940f83378cc420ae4fdeb9c1f73631a2baee6
+
+Admin login
+32a5e0f21372bcc1000a6088b93b458e41f0e02a
+Admin login via correct usr:pwd pair
+c2110d06dc6f81c67cd8099ff0ba601241f1ac0e
+
+bender@juice-sh.op login
+fb364762a3c102b2db932069c0e6b78e738d4066
+
+jim@juice-sh.op pwd reset via security question advice
+094fbc9b48e525150ba97d05b942bbf114987257
+
+Download confidential document from FTP dir
+edf9281222395a1c5fee9b89e32175f1ccf50c5b
+
+Mc SafeSearch
+66bdcffad9e698fd534003fbb3cc7e2b7b55d7f0
+
+Easter egg
+96f9b8e453620be1ec15e9f7c811883989b154b0
+
+package.json.bkp
+bfc1e6b4a16579e85e06fee4c36ff8c02fb13795
+
+sales backup file
+260c0b102f5dc542362dd9274644d775d10f5c05
+
+misplaced SIEM signature file
+b3c2de7020aee45b78bb11274596c405844415ac
+
+Admin section access
+946a799363226a24822008503f5d1324536629a0
+
+View another user's basket
+41b997a36cc33fbe4f0ba018474e19ae5ce52121
+
+Remove 5-star feedback
+50c97bcce0b895e446d61c83a21df371ac2266ef
+
+DOM XSS - iframe
+9aaf4bbea5c30d00a1f5bbcfce4db6d4b0efe0bf
+
+Reflected XSS iframe in URL param
+23cefee1527bde039295b2616eeb29e1edc660a0
+
+score-board
+7efd3174f9dd5baa03a7882027f2824d2f72d86e
+
+Api-only XSS
+68a24bebba8d89b8da69b159e9bdb3b4e6813f97
+
+Client-Side XSS Protection (the change of Last logged-in IP didn't work, grabbed from Medium Writeup)
+149aa8ce13d7a4a8a931472308e269c94dc5f156
+
+
+file inclusion pdf
+
+email?
+***der@juice-sh.op
+admin@juice-sh.op // roflmao
+pass: admin123
+
+admin password/password hash - 0192023a7bbd73250516f069df18b500
+
+
+
+path traversal ?
+http://10.10.248.180/ftp/legal.md
+
+
+```
+POST /rest/user/login HTTP/1.1
+Host: 10.10.248.180
+User-Agent: Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0
+Accept: application/json, text/plain, */*
+Accept-Language: en-US,en;q=0.5
+Accept-Encoding: gzip, deflate, br
+Content-Type: application/json
+Content-Length: 95
+Origin: http://10.10.248.180
+Connection: keep-alive
+Referer: http://10.10.248.180/
+Cookie: io=Zod3JpnJQG-H2XY8AAAE; language=en; cookieconsent_status=dismiss
+Priority: u=0
+
+{"email":"admin@juice-sh.op' UNION SELECT 1,2,3,4,5,6,7,8,9,10,11,12,13;--","password":"admin"}
+
+-> totp_token_required
+```
+
+
+/rest/admin ?
+/administration ?
+
+
+users:
+
+admin@juice-sh.op
+jim@juice-sh.op
+bender@juice-sh.op
+bjoern.kimminich@gmail.com
+ciso@juice-sh.op
+support@juice-sh.op
+morty@juice-sh.op
+mc.safesearch@juice-sh.op
+J12934@juice-sh.op
+wurstbrot@juice-sh.op
+amy@juice-sh.op
+bjoern@juice-sh.op
+bjoern@owasp.org
+accountant@juice-sh.op
+uvogin@juice-sh.op
+demo

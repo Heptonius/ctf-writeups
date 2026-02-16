@@ -1,0 +1,137 @@
+Sneaky Patch
+
+Investigate the potential kernel backdoor implanted within the compromised system.
+
+A high-value system has been compromised. Security analysts have detected suspicious activity within the kernel, but the attacker’s presence remains hidden. Traditional detection tools have failed, and the intruder has established deep persistence. Investigate a live system suspected of running a kernel-level backdoor.
+
+-----
+
+uname -r
+Linux 6.8.0-1016-aws
+
+cat /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.1 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+
+
+lsmod
+
+Module                  Size  Used by
+spatch                 12288  0
+8021q                  45056  0
+garp                   20480  1 8021q
+mrp                    20480  1 8021q
+stp                    12288  1 garp
+llc                    16384  2 stp,garp
+crct10dif_pclmul       12288  1
+crc32_pclmul           12288  0
+polyval_clmulni        12288  0
+polyval_generic        12288  1 polyval_clmulni
+ghash_clmulni_intel    16384  0
+sha256_ssse3           32768  0
+sha1_ssse3             32768  0
+aesni_intel           356352  0
+crypto_simd            16384  1 aesni_intel
+cryptd                 24576  2 crypto_simd,ghash_clmulni_intel
+ena                   151552  0
+psmouse               217088  0
+input_leds             12288  0
+serio_raw              20480  0
+binfmt_misc            24576  1
+sch_fq_codel           24576  3
+dm_multipath           45056  0
+msr                    12288  0
+parport_pc             53248  0
+ppdev                  24576  0
+lp                     32768  0
+parport                73728  3 parport_pc,lp,ppdev
+efi_pstore             12288  0
+nfnetlink              20480  2
+ip_tables              32768  0
+x_tables               65536  1 ip_tables
+autofs4                57344  2
+
+-> Considering the name of the room "Sneaky Patch", `spatch` a small independent kernel module seems suspicious.
+
+
+modinfo spatch 
+-> `modinfo` isn't available, let's try to find spatch manually
+
+find /lib/modules/6.8.0-1016-aws/ -name "spatch.ko"
+-> doesn't find anything, let's try searching broader
+
+find / -name "spatch.ko" 2>/dev/null
+/usr/lib/modules/6.8.0-1016-aws/kernel/drivers/misc/spatch.ko
+
+
+strings /usr/lib/modules/6.8.0-1016-aws/kernel/drivers/misc/spatch.ko > /tmp/spatch-strings.txt
+
+cat /tmp/spatch-strings.txt | grep flag
+cat /tmp/spatch-strings.txt | grep thm
+cat /tmp/spatch-strings.txt | grep secret
+6[CIPHER BACKDOOR] Here's the secret: 54484d7b73757033725f736e33346b795f643030727d0a
+-> doesn't work as an answer 😿 red herring?
+
+
+cat /proc/modules
+spatch 12288 0 - Live 0x0000000000000000 (OE)
+
+find / -name "spatch" 2>/dev/null
+/sys/module/spatch
+
+
+
+cat /proc/kallsyms | grep spatch
+...
+0000000000000000 r _note_15	[spatch]
+0000000000000000 r _note_14	[spatch]
+0000000000000000 r proc_fops	[spatch]
+0000000000000000 b proc_entry	[spatch]
+0000000000000000 t cipher_bd_exit	[spatch]
+0000000000000000 t execute_command	[spatch]
+0000000000000000 d envp.14	[spatch]
+0000000000000000 d __UNIQUE_ID___addressable_cleanup_module254	[spatch]
+0000000000000000 t __pfx_execute_command	[spatch]
+0000000000000000 t __pfx_cipher_bd_exit	[spatch]
+0000000000000000 t __pfx_proc_write	[spatch]
+0000000000000000 d __this_module	[spatch]
+0000000000000000 t cleanup_module	[spatch]
+0000000000000000 t __pfx_read_command_output	[spatch]
+0000000000000000 t proc_write	[spatch]
+0000000000000000 t __pfx_cleanup_module	[spatch]
+0000000000000000 t read_command_output	[spatch]
+0000000000000000 T cipher_bd_init	[spatch]
+
+
+cat /var/log/syslog | grep -i spatch
+
+2025-08-02T09:59:59.760838+00:00 tryhackme kernel: spatch: loading out-of-tree module taints kernel.
+2025-08-02T09:59:59.760892+00:00 tryhackme kernel: spatch: module verification failed: signature and/or required key missing - tainting kernel
+
+
+sudo dmesg | tail
+[   39.313032] audit: type=1400 audit(1754133050.282:166): apparmor="STATUS" operation="profile_replace" profile="unconfined" name="/usr/lib/snapd/snap-confine//mount-namespace-capture-helper" pid=914 comm="apparmor_parser"
+[   41.859004] systemd-journald[131]: File /var/log/journal/dc7c8ac5c09a4bbfaf3d09d399f10d96/user-1000.journal corrupted or uncleanly shut down, renaming and replacing.
+[   41.961273] audit: type=1400 audit(1754133052.931:167): apparmor="DENIED" operation="capable" class="cap" profile="/usr/sbin/cupsd" pid=1006 comm="cupsd" capability=12  capname="net_admin"
+[   48.584354] spatch: loading out-of-tree module taints kernel.
+[   48.584364] spatch: module verification failed: signature and/or required key missing - tainting kernel
+[   48.585048] [CIPHER BACKDOOR] Module loaded. Write data to /proc/cipher_bd
+[   48.586090] [CIPHER BACKDOOR] Executing command: id
+[   48.592216] [CIPHER BACKDOOR] Command Output: uid=0(root) gid=0(root) groups=0(root)
+
+[   64.065803] traps: mate-power-mana[1879] trap int3 ip:7d788330a0df sp:7ffe6fd67b30 error:0 in libglib-2.0.so.0.8000.0[7d78832c6000+a0000]
+
+
+After a lot of grinding around the secret 54484d7b73757033725f736e33346b795f643030727d0a found way earlier is in a hexadecimal form... after translating it gives `THM{sup3r_sn34ky_d00r}`
+

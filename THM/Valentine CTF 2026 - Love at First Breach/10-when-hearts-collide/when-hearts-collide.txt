@@ -1,0 +1,45 @@
+When Hearts Collide
+
+My Dearest Hacker,
+Matchmaker is a playful, hash-powered experience that pairs you with your ideal dog by comparing MD5 fingerprints. Upload a photo, let the hash chemistry do its thing, and watch the site reveal whether your vibe already matches one of our curated pups. The algorithm is completely transparent, making every match feel like a wink from fate instead of random swipes.
+
+Come get your dog today!
+
+
+address: http://10.66.148.251
+
+
+-----------------------------
+
+
+There is a "random match" dog's photo showcase, let's check its md5:
+
+a15ec1ecaef0eac2d8a9be79d1d51296
+
+The md5 is known for being vulnerable to generating the same output md5 hash for different inputs. This phenomenon is known as _collision_.
+
+As this was the first time I ran into a CTF targeting this vulnerability, I didn't really know of how to approach it, but I found a docker container based `fastcoll` tool which seemed to allow for what we're up to.
+
+At first I tried to go about it using the provided doggo's image MD5 and modify/generate a new file that matches to that MD5 hash sum, but I found out that this approach is kinda computationally infeasible.
+
+So, after barking around the wording of descriptions gave it away:
+
+"""
+Each pup contributed to Matchmaker walks across the checksum runway. When two MD5s lock eyes, the lights flare, the wagging intensifies, and the screen happily announces: you are matched. 
+"""
+
+We're not necessarily trying to match against the preexisting MD5 entries in the database, from the wording it's obvious (took me half an hour to notice that :D) that our uploads get stored as well, so if we can get a file A and file B that are different even in 1 byte but MD5(A) == MD5(B) holds, then we should win.
+
+`fastcoll` allows for exactly this:
+
+```
+docker pull brimstone/fastcoll
+cp dog-photo.jpg prefix.bin
+
+docker run --rm -it -v "$PWD":/work -w /work brimstone/fastcoll --prefixfile prefix.bin -o coll1.bin coll2.bin
+```
+
+The `--prefixfile` option made it possible so that the generated files still behave like images, but are two different files with identical MD5. After I uploaded the two generated `coll1.bin` and `coll2.bin` the entries matched each other and we get the flag:
+
+
+Flag: THM{hash_puppies_4_all}

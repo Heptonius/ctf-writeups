@@ -1,0 +1,30 @@
+TryHeartMe
+
+address: 
+http://10.64.138.59:5000
+
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImZhamFAdGhtLmNvbSIsInJvbGUiOiJ1c2VyIiwiY3JlZGl0cyI6MCwiaWF0IjoxNzcxMDA2ODU3LCJ0aGVtZSI6InZhbGVudGluZSJ9.JKR7xxGrdtxZCFbv5gLsC8EiQzmykS9v_6ND-xvY2DQ
+
+
+Let's try to modify the JWT amount of credits: 
+
+with 50 credits:
+
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImZhamFAdGhtLmNvbSIsInJvbGUiOiJ1c2VyIiwiY3JlZGl0cyI6NTAsImlhdCI6MTc3MTAwNjg1NywidGhlbWUiOiJ2YWxlbnRpbmUifQ.JKR7xxGrdtxZCFbv5gLsC8EiQzmykS9v_6ND-xvY2DQ
+
+It's possible to modify amount of credits and the app accepts it, yikes.
+
+
+The purchase of items is done via `/buy/<item-name>` POST endpoint, let's try to hook into it:
+
+
+404, not found.
+
+I see there's a "role" field in the JWT, let's try to tamper it as well.
+
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImZhamFAdGhtLmNvbSIsInJvbGUiOiJhZG1pbiIsImNyZWRpdHMiOjY2NiwiaWF0IjoxNzcxMDA2ODU3LCJ0aGVtZSI6InZhbGVudGluZSJ9.JKR7xxGrdtxZCFbv5gLsC8EiQzmykS9v_6ND-xvY2DQ
+
+Setting "role":"admin" has worked, it allowed the buy of the hidden "valenflag" item as mentioned in the room prologue description. On the receipt page:
+
+Voucher / ValenFlag redeemed:
+THM{v4l3nt1n3_jwt_c00k13_t4mp3r_4dm1n_sh0p}
