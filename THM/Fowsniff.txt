@@ -1,0 +1,94 @@
+Fowsniff CTF
+
+https://tryhackme.com/room/ctf
+
+machine IP: 10.114.171.94
+
+----------
+
+nmap -p- 10.114.171.94
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-03-21 18:10 UTC
+Nmap scan report for ip-10-114-171-94.eu-central-1.compute.internal (10.114.171.94)
+Host is up (0.00090s latency).
+Not shown: 65531 closed tcp ports (reset)
+PORT    STATE SERVICE
+22/tcp  open  ssh
+80/tcp  open  http
+110/tcp open  pop3
+143/tcp open  imap
+
+
+
+mauer@fowsniff:8a28a94a588a95b80163709ab4313aa4
+mustikka@fowsniff:ae1644dac5b77c0cf51e0d26ad6d7e56
+tegel@fowsniff:1dc352435fecca338acfd4be10984009
+baksteen@fowsniff:19f5af754c31f1e2651edde9250d69bb
+seina@fowsniff:90dc16d47114aa13671c697fd506cf26
+stone@fowsniff:a92b8a29ef1183192e3d35187e0cfabd
+mursten@fowsniff:0e9588cb62f4b6f27e33d449e2ba0b3b
+parede@fowsniff:4d6e42f56e127803285a0a7649b5ab11
+sciana@fowsniff:f7fd98d380735e859f8b2ffbbede5a7e
+
+8a28a94a588a95b80163709ab4313aa4	md5	mailcall
+ae1644dac5b77c0cf51e0d26ad6d7e56	md5	bilbo101
+1dc352435fecca338acfd4be10984009	md5	apples01
+19f5af754c31f1e2651edde9250d69bb	md5	skyler22
+90dc16d47114aa13671c697fd506cf26	md5	scoobydoo2
+a92b8a29ef1183192e3d35187e0cfabd	Unknown	Not found.
+0e9588cb62f4b6f27e33d449e2ba0b3b	md5	carp4ever
+4d6e42f56e127803285a0a7649b5ab11	md5	orlando12
+f7fd98d380735e859f8b2ffbbede5a7e	md5	07011972
+
+
+Return-Path: <stone@fowsniff>
+X-Original-To: seina@fowsniff
+Delivered-To: seina@fowsniff
+Received: by fowsniff (Postfix, from userid 1000)
+	id 0FA3916A; Tue, 13 Mar 2018 14:51:07 -0400 (EDT)
+To: baksteen@fowsniff, mauer@fowsniff, mursten@fowsniff,
+    mustikka@fowsniff, parede@fowsniff, sciana@fowsniff, seina@fowsniff,
+    tegel@fowsniff
+Subject: URGENT! Security EVENT!
+Message-Id: <20180313185107.0FA3916A@fowsniff>
+Date: Tue, 13 Mar 2018 14:51:07 -0400 (EDT)
+From: stone@fowsniff (stone)
+
+Dear All,
+
+A few days ago, a malicious actor was able to gain entry to
+our internal email systems. The attacker was able to exploit
+incorrectly filtered escape characters within our SQL database
+to access our login credentials. Both the SQL and authentication
+system used legacy methods that had not been updated in some time.
+
+We have been instructed to perform a complete internal system
+overhaul. While the main systems are "in the shop," we have
+moved to this isolated, temporary server that has minimal
+functionality.
+
+This server is capable of sending and receiving emails, but only
+locally. That means you can only send emails to other users, not
+to the world wide web. You can, however, access this system via 
+the SSH protocol.
+
+The temporary password for SSH is "S1ck3nBluff+secureshell"
+
+You MUST change this password as soon as possible, and you will do so under my
+guidance. I saw the leak the attacker posted online, and I must say that your
+passwords were not very secure.
+
+Come see me in my office at your earliest convenience and we'll set it up.
+
+Thanks,
+A.J Stone
+
+
+
+The temporary password for SSH is "S1ck3nBluff+secureshell"
+
+
+use the pass for this:
+ssh baksteen@10.114.171.94
+
+
+

@@ -1,0 +1,229 @@
+IronShade
+
+Perform a compromise assessment on a Linux host and identify the attack footprints.
+
+Medium / 120min
+
+https://tryhackme.com/room/ironshade
+
+Incident Scenario
+
+Based on the threat intel report received, an infamous hacking group, IronShade, has been observed targeting Linux servers across the region. Our team had set up a honeypot and exposed weak SSH and ports to get attacked by the APT group and understand their attack patterns. 
+
+You are provided with one of the compromised Linux servers. Your task as a Security Analyst is to perform a thorough compromise assessment on the Linux server and identify the attack footprints. Some threat reports indicate that one indicator of their attack is creating a backdoor account for persistence.
+
+=========================
+
+Task 1 - Q1
+
+What is the Machine ID of the machine we are investigating?
+
+Run `cat /etc/machine-id` to get the machine-id info.
+
+Answer: `dc7c8ac5c09a4bbfaf3d09d399f10d96`
+
+---
+
+Task 1 - Q2
+
+What backdoor user account was created on the server?
+
+In the /var/log/syslog there are mentions of `mircoservice` user, it's also right there in the `/home/mircoservice` and the mispelled name gives us a hint.
+
+Answer: `mircoservice`
+
+---
+
+Task 1 - Q3
+
+What is the cronjob that was set up by the attacker for persistence?
+
+```bash
+sudo crontab -l
+# Edit this file to introduce tasks to be run by cron.
+# 
+# Each task to run has to be defined through a single line
+# indicating with different fields when the task will be run
+# and what command to run for the task
+# 
+# To define the time you can provide concrete values for
+# minute (m), hour (h), day of month (dom), month (mon),
+# and day of week (dow) or use '*' in these fields (for 'any').
+# 
+# Notice that tasks will be started based on the cron's system
+# daemon's notion of time and timezones.
+# 
+# Output of the crontab jobs (including errors) is sent through
+# email to the user the crontab file belongs to (unless redirected).
+# 
+# For example, you can run a backup of all your user accounts
+# at 5 a.m every week with:
+# 0 5 * * 1 tar -zcf /var/backups/home.tgz /home/
+# 
+# For more information see the manual pages of crontab(5) and cron(8)
+# 
+# m h  dom mon dow   command
+
+@reboot /home/mircoservice/printer_app
+```
+
+Answer: `@reboot /home/mircoservice/printer_app`
+
+---
+
+Task 1 - Q4
+
+Examine the running processes on the machine. Can you identify the suspicious-looking hidden process from the backdoor account?
+
+Let's grep the `ps aux` and filter for the `mircoservice` user.
+
+```bash
+ps aux | grep -E "mircoservice"
+root         571  0.0  0.0   2364   576 ?        Ss   16:38   0:00 /home/mircoservice/.tmp/.strokes
+root         939  0.0  0.0   2496    72 ?        S    16:38   0:00 /home/mircoservice/printer_app
+```
+
+Answer: `.strokes`
+
+---
+
+Task 1 - Q5
+
+How many processes are found to be running from the backdoor account’s directory?
+
+In the output from the previous question we can see 2 processes running from the user's home dir.
+
+Answer: 2
+
+---
+
+Task 1 - Q6
+
+What is the name of the hidden file in memory from the root directory?
+
+After running `ls -al /` there's a hidden `.systmd` file.
+
+Answer: `.systmd`
+
+---
+
+Task 1 - Q7
+
+What suspicious services were installed on the server? Format is service a, service b in alphabetical order.
+
+Investigating the list of systemctl services there's a mention a `strokes.service` running, investigating this further confirms this starts the `.strokes` key-sniffer, there's also a `backup.service` with sparse "updater" description, `cat` into the service file also reveals it runs `sys_backup` from the `mircoservice` user's dir.
+
+```bash
+cat /etc/systemd/system/strokes.service 
+[Unit]
+Description=strokes
+
+[Service]
+ExecStart=/home/mircoservice/.tmp/.strokes
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+
+### 
+
+cat /etc/systemd/system/backup.service
+[Unit]
+Description=updater
+
+[Service]
+ExecStartPre=/bin/sleep 5
+ExecStart=/home/mircoservice/backup/sys_backup
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Answer: `backup.service, strokes.service`
+
+---
+
+Task 1 - Q8
+
+Examine the logs; when was the backdoor account created on this infected system?
+
+```bash
+cat -A /var/log/auth.log | grep -i "mircoservice"
+Aug  5 22:05:33 cybertees groupadd[2061]: group added to /etc/group: name=mircoservice, GID=1001$
+Aug  5 22:05:33 cybertees groupadd[2061]: group added to /etc/gshadow: name=mircoservice$
+Aug  5 22:05:33 cybertees groupadd[2061]: new group: name=mircoservice, GID=1001$
+Aug  5 22:05:33 cybertees useradd[2067]: new user: name=mircoservice, UID=1001, GID=1001, home=/home/mircoservice, shell=/bin/bash, from=/dev/pts/0$
+```
+
+Answer: `Aug 5 22:05:33`
+
+---
+
+Task 1 - Q9
+
+From which IP address were multiple SSH connections observed against the suspicious backdoor account?
+
+Answer: `10.11.75.247`
+
+---
+
+Task 1 - Q10
+
+How many failed SSH login attempts were observed on the backdoor account?
+
+```bash
+cat -A /var/log/auth.log | grep -i "Failed password for mircoservice"
+Aug  6 01:16:43 cybertees sshd[2256]: Failed password for mircoservice from 10.11.75.247 port 54649 ssh2$
+Aug  6 01:17:14 cybertees sshd[2256]: Failed password for mircoservice from 10.11.75.247 port 54649 ssh2$
+Aug 13 22:15:08 cybertees sshd[2385]: Failed password for mircoservice from 10.11.75.247 port 64855 ssh2$
+Aug 13 22:15:16 cybertees sshd[2385]: message repeated 2 times: [ Failed password for mircoservice from 10.11.75.247 port 64855 ssh2]$
+Aug 13 22:15:44 cybertees sshd[2388]: Failed password for mircoservice from 10.11.75.247 port 64871 ssh2$
+Aug 13 22:16:12 cybertees sshd[2388]: message repeated 2 times: [ Failed password for mircoservice from 10.11.75.247 port 64871 ssh2]$
+```
+
+In total 4 explicit mentions and 4 repetitions = 8 failed password attempts
+
+Answer: 8
+
+---
+
+Task 1 - Q11
+
+Which malicious package was installed on the host?
+
+```bash
+grep -i "install " /var/log/dpkg.log 
+2024-06-26 17:50:09 install mlocate:amd64 <none> 0.26-3ubuntu3
+2024-08-04 20:40:52 install linux-modules-5.15.0-1064-aws:amd64 <none> 5.15.0-1064.70~20.04.1
+2024-08-04 20:41:01 install linux-image-5.15.0-1064-aws:amd64 <none> 5.15.0-1064.70~20.04.1
+2024-08-04 20:41:03 install linux-aws-5.15-headers-5.15.0-1064:all <none> 5.15.0-1064.70~20.04.1
+2024-08-04 20:41:18 install linux-headers-5.15.0-1064-aws:amd64 <none> 5.15.0-1064.70~20.04.1
+2024-08-06 01:10:20 install pscanner:amd64 <none> 1.5
+2024-08-13 21:36:41 install gedit-common:all <none> 3.36.2-0ubuntu1
+```
+
+Answer: `pscanner`
+
+---
+
+
+Task 1 - Q12
+
+What is the secret code foudn in the metadata of the suspicious package?
+
+```bash
+dpkg -s pscanner
+Package: pscanner
+Status: install ok installed
+Priority: optional
+Section: base
+Maintainer: johnnyEng
+Architecture: amd64
+Version: 1.5
+Description: Secret_code{_tRy_Hack_ME_}
+```
+
+Answer: `{_tRy_Hack_ME_}`
+
+---

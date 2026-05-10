@@ -1,0 +1,131 @@
+PS Eclipse
+
+Use Splunk to investigate the ransomware activity.
+
+Scenario : You are a SOC Analyst for an MSSP (Managed Security Service Provider) company called TryNotHackMe .
+
+A customer sent an email asking for an analyst to investigate the events that occurred on Keegan's machine on Monday, May 16th, 2022 . The client noted that the machine is operational, but some files have a weird file extension. The client is worried that there was a ransomware attempt on Keegan's device. 
+
+Your manager has tasked you to check the events in Splunk to determine what occurred in Keegan's device. 
+
+Happy Hunting!
+
+https://tryhackme.com/room/posheclipse
+
+Blue Team / 15 min / medium
+
+===============================
+
+---
+
+Task 1
+
+> A suspicious binary was downloaded to the endpoint. What was the name of the binary?
+
+At 05/16/2022 06:33:31 AM there's a log of a OUTSTANDING_GUTTER.exe file creation 
+
+ProcessGuid: {eea302a0-51cb-6282-d00e-000000000300}
+ProcessId: 10224
+
+Answer: `OUTSTANDING_GUTTER.exe`
+
+---
+
+Task 2
+
+> What is the address the binary was downloaded from? Add http:// to your answer & defang the URL.
+
+Looking through the DNS queries - EventCode = 22 - right before the download, there are queries for 886e-181-215-214-32.ngrok.io; ngrok is a known tunneling tool used for legitimate purposes, but often used by hackers.
+
+Answer: `hxxp[://]886e-181-215-214-32[.]ngrok[.]io`
+
+---
+
+Task 3
+
+> What Windows executable was used to download the suspicious binary? Enter the full path.
+
+Answer: `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`
+
+---
+
+Task 4
+
+> What command was executed to configure the suspicious binary to run with elevated privileges?
+
+Answer: `"C:\Windows\system32\schtasks.exe" /Create /TN OUTSTANDING_GUTTER.exe /TR C:\Windows\Temp\COUTSTANDING_GUTTER.exe /SC ONEVENT /EC Application /MO *[System/EventID=777] /RU SYSTEM /f`
+
+---
+
+Task 5
+
+> What permissions will the suspicious binary run as? What was the command to run the binary with elevated privileges? (Format: User + ; + CommandLine)
+
+Looking at the answer from the previous task, the `/create` command for `schtasks` has an MS documentation on its functionality: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-create
+
+`/tn` - task name definition
+`/tr` - task run, specification of what program to run
+`/sc` - schedule type, when should the task run
+`/ec` - event channel, specifies the event channel name triggered by the ONEVENT schedule type that matches a system event log criteria
+`/mo` - modifiers, specifies how often, with /sc ONEVENT this specifies the EventID=777 as a trigger for the task to run
+`/ru` - run the task with specified permissions 
+`/f`  - specifies to create the task and suppress warnings if the specified task already exists.
+
+The `/RU SYSTEM` is the key part for us. The User part of the flag will be `NT AUTHORITY\SYSTEM`, 
+the CommandLine part can be found in `schtasks.exe` logs running the `OUTSTANDING_GUTTER.exe` - "C:\Windows\system32\schtasks.exe" /Run /TN OUTSTANDING_GUTTER.exe
+
+Answer: `NT AUTHORITY\SYSTEM;"C:\Windows\system32\schtasks.exe" /Run /TN OUTSTANDING_GUTTER.exe`
+
+---
+
+Task 6
+
+> The suspicious binary connected to a remote server. What address did it connect to? Add http:// to your answer & defang the URL.
+
+There is a DNS query originating from the `OUTSTANDING_GUTTER.exe` activity, QueryName = 9030-181-215-214-32.ngrok.io
+
+Answer: `hxxp[://]9030-181-215-214-32[.]ngrok[.]io`
+
+---
+
+Task 7 
+
+> A PowerShell script was downloaded to the same location as the suspicious binary. What was the name of the file?
+
+At 05/16/2022 06:37:58 AM there's a download to `C:\Windows\Temp` directory of `script.ps1` file
+
+Answer: `script.ps1`
+
+---
+
+Task 8
+
+> The malicious script was flagged as malicious. What do you think was the actual name of the malicious script?
+
+At 05/16/2022 06:39:32 AM there is a file deletion entry of the `script.ps1` file. There are file hashes noted - SHA1=E0AFCF804394ABD43AD4723A0FEB147F10E589CD,MD5=3EBAB71CB71CA5C475202F401DE008C8,SHA256=E5429F2E44990B3D4E249C566FBF19741E671C0E40B809F87248D9EC9114BEF9, let's check out virustotal, using SHA256 hash:
+
+https://www.virustotal.com/gui/file/e5429f2e44990b3d4e249c566fbf19741e671c0e40b809f87248d9ec9114bef9
+
+Answer: `BlackSun.ps1`
+
+---
+
+Task 9 
+
+> A ransomware note was saved to disk, which can serve as an IOC. What is the full path to which the ransom note was saved?
+
+Searching for "blacksun*.txt" in Splunk, we get a file creation entry of `BlackSun_README.txt` with its full path.
+
+Answer: `C:\Users\keegan\Downloads\vasg6b0wmw029hd\BlackSun_README.txt`
+
+---
+
+Task 10
+
+> The script saved an image file to disk to replace the user's desktop wallpaper, which can also serve as an IOC. What is the full path of the image?
+
+A similar search to the previous one, e.g. simple "blacksun", gives us the answer for what image has been saved.
+
+Answer: `C:\Users\Public\Pictures\blacksun.jpg`
+
+---

@@ -1,0 +1,52 @@
+Dig Dug
+
+Turns out this machine is a DNS server - it's time to get your shovels out!
+
+https://tryhackme.com/room/digdug
+
+Easy / 20 minutes
+------------------------
+
+
+Machine IP: 10.112.181.6
+
+```bash
+echo "10.112.181.6    givemetheflag.com: >> /etc/hosts
+```
+
+```bash
+nmap -sF givemetheflag.com
+Starting Nmap 7.80 ( https://nmap.org ) at 2026-03-28 16:22 GMT
+mass_dns: warning: Unable to open /etc/resolv.conf. Try using --system-dns or specify valid servers with --dns-servers
+mass_dns: warning: Unable to determine any DNS servers. Reverse DNS is disabled. Try using --system-dns or specify valid servers with --dns-servers
+Nmap scan report for givemetheflag.com (10.112.181.6)
+Host is up (0.00031s latency).
+Not shown: 998 closed ports
+PORT   STATE         SERVICE
+22/tcp open|filtered ssh
+53/tcp open|filtered domain
+```
+
+
+port 53 -> by default a DNS port
+
+```bash
+dig givemetheflag.com @givemetheflag.com
+
+; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> givemetheflag.com @givemetheflag.com
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 60738
+;; flags: qr aa; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+
+;; QUESTION SECTION:
+;givemetheflag.com.		IN	A
+
+;; ANSWER SECTION:
+givemetheflag.com.	0	IN	TXT	"flag{0767ccd06e79853318f25aeb08ff83e2}"
+
+;; Query time: 0 msec
+;; SERVER: 10.112.181.6#53(givemetheflag.com) (UDP)
+;; WHEN: Sat Mar 28 16:25:30 GMT 2026
+;; MSG SIZE  rcvd: 86
+```
